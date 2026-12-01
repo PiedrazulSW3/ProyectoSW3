@@ -9,6 +9,7 @@ import { SpecialityProfEnum } from './src/people/enums/professional.enums.js';
 import { RoleUserEnum } from './src/auth/enums/roleUser.enum.js';
 import { ROLES_KEY } from './src/auth/decorators/roles.decorator.js';
 import { AnnualAppointmentReportQueryDto } from './src/appointment/dto/annualAppointmentReport.dto.js';
+import { CancelAppointmentDto } from './src/appointment/dto/cancelAppointment.dto.js';
 
 const responseMock = () => ({ status: vi.fn(), location: vi.fn() });
 
@@ -19,7 +20,7 @@ describe('AppointmentController', () => {
     findFirstAvailableBySpeciality: vi.fn(), findByCodProf: vi.fn(),
     findByCodPatient: vi.fn(), findByStatus: vi.fn(),
     findByCodProfAndDate: vi.fn(), findByDateApp: vi.fn(), findById: vi.fn(),
-    create: vi.fn(), update: vi.fn(), cancel: vi.fn(),
+    create: vi.fn(), update: vi.fn(), cancel: vi.fn(), cancelByPatient: vi.fn(),
   };
   const controller = new AppointmentController(service as never);
 
@@ -104,6 +105,20 @@ describe('AppointmentController', () => {
   it('cancela una cita', () => {
     controller.cancel(9);
     expect(service.cancel).toHaveBeenCalledWith(9);
+  });
+
+  it('usa la identidad autenticada para cancelar la cita del paciente', () => {
+    const patient = { cedUser: 21, keycloakId: 'patient-id', roles: [RoleUserEnum.PATIENT] };
+    controller.cancelByPatient(9, { reason: 'Viaje' }, patient);
+    expect(service.cancelByPatient).toHaveBeenCalledWith(9, 21, 'Viaje');
+    expect(Reflect.getMetadata(ROLES_KEY, controller.cancelByPatient)).toEqual([RoleUserEnum.PATIENT]);
+    expect(Reflect.getMetadata(ROLES_KEY, controller.cancel)).not.toContain(RoleUserEnum.PATIENT);
+  });
+
+  it.each([undefined, null, '', ' \n ', 123])('rechaza la justificación inválida %j', async reason => {
+    const pipe = new ValidationPipe({ transform: true });
+    await expect(pipe.transform({ reason }, { type: 'body', metatype: CancelAppointmentDto }))
+      .rejects.toMatchObject({ status: 400 });
   });
 });
 

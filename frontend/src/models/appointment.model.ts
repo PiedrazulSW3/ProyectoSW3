@@ -46,3 +46,7 @@ export async function updateAppointmentStatus(id: number, statusApp: StatusAppoi
 export async function cancelAppointment(id: number): Promise<void> {
     await api.delete(`/appointments/${id}`)
 }
+
+export async function cancelPatientAppointment({ id, reason }: { id: number; reason: string }): Promise<void> {
+    await api.post(`/appointments/${id}/cancellation`, { reason })
+}

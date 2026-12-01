@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { isAxiosError } from "axios";
 import { getPatientByCedula } from "../models/patient.model";
-import { getAppointmentsByPatient, cancelAppointment } from "../models/appointment.model";
+import { getAppointmentsByPatient, cancelPatientAppointment } from "../models/appointment.model";
 import { StatusAppointment } from "../types";
 import type { Appointment } from "../types";
 import { formatDate, formatTime } from "../utils/dateFormatters";
@@ -61,13 +62,17 @@ export type AppointmentCardData = {
     statusTextColor: string;
     statusBgColor: string;
     isActive: boolean;
-    raw: Appointment;
+    cancelUntil: number;
+    canCancel: boolean;
 };
 
 
 export function useMyAppointmentsViewModel() {
     const queryClient = useQueryClient();
     const { user: authUser } = useUser();
+    const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [reason, setReason] = useState("");
+    const [now, setNow] = useState(() => Date.now());
 
     // 1. Obtener el paciente
     const { data: patient } = useQuery({
@@ -79,6 +84,7 @@ export function useMyAppointmentsViewModel() {
     // 2. Obtener las citas del paciente
     const {
         data: appointments = [],
+        dataUpdatedAt,
         isLoading,
         isError,
     } = useQuery<Appointment[]>({
@@ -88,33 +94,30 @@ export function useMyAppointmentsViewModel() {
     });
 
     // 3. Mutación para cancelar cita
-    const { mutate: cancelMutate, isPending: isCancelling } = useMutation({
-        mutationFn: cancelAppointment,
+    const cancellation = useMutation({
+        mutationFn: cancelPatientAppointment,
         onSuccess: () => {
-            toast.success("Cita cancelada exitosamente");
-            queryClient.invalidateQueries({ queryKey: ["appointments"] });
+            toast.success("Cita cancelada. El horario quedó disponible.");
+            setSelectedId(null);
+            return queryClient.invalidateQueries({ queryKey: ["appointments"] });
         },
         onError: (error) => {
-            if (isAxiosError(error) && error.response) {
-                toast.error(
-                    error.response.data.message ?? "Error al cancelar la cita"
-                );
-            } else {
-                toast.error("Ocurrió un error inesperado al cancelar la cita");
+            if (isAxiosError(error) && error.response?.status === 409) {
+                void queryClient.invalidateQueries({ queryKey: ["appointments"] });
             }
         },
     });
 
-    function handleCancel(codApp: number) {
-        cancelMutate(codApp);
-    }
-
     // 4. Transformar a datos de presentación
+    const referenceTime = Math.max(now, dataUpdatedAt);
     const cards: AppointmentCardData[] = appointments
         .map((app): AppointmentCardData => {
             const speciality = app.professional?.specialityProf ?? "";
             const status =
                 statusConfig[app.statusApp] ?? statusConfig.SCHEDULED;
+            const isActive = app.statusApp === StatusAppointment.SCHEDULED || app.statusApp === StatusAppointment.RESCHEDULED;
+            // dateApp y timeApp son la fecha y hora de la clínica en Colombia (UTC−05).
+            const cancelUntil = Date.parse(`${app.dateApp}T${app.timeApp}-05:00`) - 48 * 60 * 60 * 1000;
 
             return {
                 codApp: app.codApp,
@@ -131,8 +134,9 @@ export function useMyAppointmentsViewModel() {
                 statusLabel: status.label,
                 statusTextColor: status.textColor,
                 statusBgColor: status.bgColor,
-                isActive: app.statusApp === StatusAppointment.SCHEDULED,
-                raw: app,
+                isActive,
+                cancelUntil,
+                canCancel: isActive && referenceTime <= cancelUntil,
             };
         })
         .sort((a, b) => {
@@ -141,11 +145,48 @@ export function useMyAppointmentsViewModel() {
             return 0;
         });
 
+    const nextDeadline = cards.reduce((next, card) => card.canCancel ? Math.min(next, card.cancelUntil) : next, Infinity);
+    useEffect(() => {
+        if (!Number.isFinite(nextDeadline)) return;
+        const delay = nextDeadline - referenceTime + 1;
+        const timer = window.setTimeout(() => setNow(Date.now()), Math.min(delay, 2_147_483_647));
+        return () => window.clearTimeout(timer);
+    }, [nextDeadline, referenceTime]);
+
+    const selected = cards.find(card => card.codApp === selectedId);
+    const serverMessage = isAxiosError(cancellation.error) ? cancellation.error.response?.data?.message : null;
+    const error = cancellation.isError
+        ? (typeof serverMessage === "string" ? serverMessage : "No se pudo cancelar la cita. Inténtalo de nuevo.")
+        : null;
+
+    function openCancellation(card: AppointmentCardData) {
+        const currentTime = Date.now();
+        setNow(currentTime);
+        if (!card.isActive || currentTime > card.cancelUntil || cancellation.isPending) return;
+        cancellation.reset();
+        setReason("");
+        setSelectedId(card.codApp);
+    }
+
+    function confirmCancellation() {
+        const currentTime = Date.now();
+        setNow(currentTime);
+        if (!selected?.isActive || currentTime > selected.cancelUntil || !reason.trim() || cancellation.isPending) return;
+        cancellation.mutate({ id: selected.codApp, reason: reason.trim() });
+    }
+
     return {
         cards,
         isLoading,
         isError,
-        handleCancel,
-        isCancelling,
+        openCancellation,
+        selected,
+        reason,
+        setReason,
+        confirmCancellation,
+        closeCancellation: () => { if (!cancellation.isPending) setSelectedId(null); },
+        isCancelling: cancellation.isPending,
+        canConfirm: !!selected?.canCancel && !!reason.trim() && !cancellation.isPending,
+        cancellationError: error,
     };
 }

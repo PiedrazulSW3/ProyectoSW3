@@ -18,6 +18,9 @@ import { Auth } from '../../auth/decorators/auth.decorator.js';
 import { RoleUserEnum } from '../../auth/enums/roleUser.enum.js';
 import { ApiQuery } from '@nestjs/swagger';
 import { AnnualAppointmentReportQueryDto } from '../dto/annualAppointmentReport.dto.js';
+import { CancelAppointmentDto } from '../dto/cancelAppointment.dto.js';
+import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
+import type { AuthenticatedUser } from '../../auth/strategies/jwt.strategy.js';
 
 @Controller('appointments')
 export class AppointmentController {
@@ -111,7 +114,7 @@ export class AppointmentController {
     return this.appointmentService.create(dto);
   }
 
-  @Auth()
+  @Auth(RoleUserEnum.ADMIN, RoleUserEnum.SCHEDULER, RoleUserEnum.PROFESSIONAL)
   @Put(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -129,7 +132,17 @@ export class AppointmentController {
     return this.appointmentService.update(id, { statusApp });
   }
 
-  @Auth()
+  @Auth(RoleUserEnum.PATIENT)
+  @Post(':id/cancellation')
+  cancelByPatient(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CancelAppointmentDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.appointmentService.cancelByPatient(id, actor.cedUser, dto.reason);
+  }
+
+  @Auth(RoleUserEnum.ADMIN, RoleUserEnum.SCHEDULER, RoleUserEnum.PROFESSIONAL)
   @Delete(':id')
   cancel(@Param('id', ParseIntPipe) id: number) {
     return this.appointmentService.cancel(id);

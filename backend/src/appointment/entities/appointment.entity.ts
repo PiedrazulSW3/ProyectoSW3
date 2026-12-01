@@ -31,6 +31,9 @@ export class Appointment {
   @Column({ nullable: true })
   descApp: string;
 
+  @Column({ type: 'text', nullable: true, select: false })
+  cancellationReason: string | null;
+
   @Column({
     type: 'enum',
     enum: StatusAppointment,

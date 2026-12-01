@@ -4,7 +4,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Not } from 'typeorm';
+import { Repository, Not, In } from 'typeorm';
 import { Appointment } from '../entities/appointment.entity.js';
 import { StatusAppointment } from '../enums/statusAppointment.enum.js';
 import { CreateAppointmentDto } from '../dto/createAppointment.dto.js';
@@ -228,6 +228,29 @@ export class AppointmentService {
     }
     appointment.statusApp = StatusAppointment.CANCELLED;
     await this.appointmentRepository.save(appointment);
+    return new ApiResponseDto('Cita cancelada exitosamente', null);
+  }
+
+  async cancelByPatient(id: number, cedUser: number, reason: string): Promise<ApiResponseDto<null>> {
+    const patient = await this.patientService.findByIdPatient(cedUser);
+    if (!patient) throw new NotFoundException('Paciente no encontrado.');
+
+    const result = await this.appointmentRepository.createQueryBuilder()
+      .update(Appointment)
+      .set({ statusApp: StatusAppointment.CANCELLED, cancellationReason: reason.trim() })
+      .where({
+        codApp: id,
+        patient: { codPatient: patient.codPatient },
+        statusApp: In([StatusAppointment.SCHEDULED, StatusAppointment.RESCHEDULED]),
+      })
+      .andWhere(`("dateApp" + "timeApp") AT TIME ZONE 'America/Bogota' >= statement_timestamp() + INTERVAL '48 hours'`)
+      .execute();
+
+    if (result.affected !== 1) {
+      throw new ConflictException(
+        'Solo puedes cancelar una cita propia que siga agendada y tenga al menos 48 horas de anticipación.',
+      );
+    }
     return new ApiResponseDto('Cita cancelada exitosamente', null);
   }
 

@@ -11,7 +11,7 @@ interface AppointmentCardProps {
     statusBgColor: string;
     isActive: boolean;
     onCancel?: () => void;
-    isCancelling?: boolean;
+    canCancel: boolean;
 }
 
 export default function AppointmentCard({
@@ -25,7 +25,7 @@ export default function AppointmentCard({
     statusBgColor,
     isActive,
     onCancel,
-    isCancelling,
+    canCancel,
 }: AppointmentCardProps) {
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
@@ -67,11 +67,12 @@ export default function AppointmentCard({
                         <button
                             type="button"
                             onClick={onCancel}
-                            disabled={isCancelling}
+                            disabled={!canCancel}
                             className="bg-red-500 text-white font-medium py-2.5 px-6 rounded-xl hover:bg-red-600 shadow-sm hover:shadow-md hover:shadow-red-500/20 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
-                            {isCancelling ? "Cancelando…" : "Cancelar Cita"}
+                            Cancelar cita
                         </button>
+                        {!canCancel && <p className="max-w-52 text-xs text-gray-600">La cancelación requiere al menos 48 horas de anticipación.</p>}
                     </div>
                 )}
             </div>

@@ -1,11 +1,12 @@
 import NewAppointmentBanner from '../components/appointment/NewAppointmentBanner';
 import AppointmentCard from '../components/appointment/AppointmentCard';
+import CancelAppointmentDialog from '../components/appointment/CancelAppointmentDialog';
 import { useMyAppointmentsViewModel } from '../viewmodels/useMyAppointmentsViewModel';
 import { CalendarDaysIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
 export default function MyAppointmentsView() {
-    const { cards, isLoading, isError, handleCancel, isCancelling } =
-        useMyAppointmentsViewModel();
+    const model = useMyAppointmentsViewModel();
+    const { cards, isLoading, isError, selected } = model;
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -78,14 +79,20 @@ export default function MyAppointmentsView() {
                                     statusTextColor={card.statusTextColor}
                                     statusBgColor={card.statusBgColor}
                                     isActive={card.isActive}
-                                    onCancel={() => handleCancel(card.codApp)}
-                                    isCancelling={isCancelling}
+                                    onCancel={() => model.openCancellation(card)}
+                                    canCancel={card.canCancel}
                                 />
                             ))}
                         </div>
                     )}
                 </div>
             </div>
+            {selected && <CancelAppointmentDialog
+                doctorName={selected.doctorName} date={selected.formattedDate} time={selected.formattedTime}
+                reason={model.reason} onReasonChange={model.setReason} canCancel={selected.canCancel}
+                canConfirm={model.canConfirm} isPending={model.isCancelling} error={model.cancellationError}
+                onClose={model.closeCancellation} onConfirm={model.confirmCancellation}
+            />}
         </div>
     );
 }
