@@ -7,6 +7,7 @@ import { UserController } from './src/auth/controllers/user.controller.js';
 import { StatusAppointment } from './src/appointment/enums/statusAppointment.enum.js';
 import { SpecialityProfEnum } from './src/people/enums/professional.enums.js';
 import { RoleUserEnum } from './src/auth/enums/roleUser.enum.js';
+import { ROLES_KEY } from './src/auth/decorators/roles.decorator.js';
 import { AnnualAppointmentReportQueryDto } from './src/appointment/dto/annualAppointmentReport.dto.js';
 
 const responseMock = () => ({ status: vi.fn(), location: vi.fn() });
@@ -21,6 +22,10 @@ describe('AppointmentController', () => {
     create: vi.fn(), update: vi.fn(), cancel: vi.fn(),
   };
   const controller = new AppointmentController(service as never);
+
+  it('restringe el reporte anual al rol administrador', () => {
+    expect(Reflect.getMetadata(ROLES_KEY, controller.getAnnualReport)).toEqual([RoleUserEnum.ADMIN]);
+  });
 
   it('consulta el reporte para el año solicitado', () => {
     controller.getAnnualReport({ year: '2024' });

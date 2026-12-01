@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import { ROLES } from "./config/roles";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicOnlyRoute from "./components/PublicOnlyRoute";
@@ -13,6 +14,8 @@ import SchedulerView from "./views/SchedulerView";
 import AdminLayout from "./layout/AdminLayout";
 import AdminConfigView from "./views/AdminConfigView";
 import AdminRegisterProfessionalView from "./views/AdminRegisterProfessionalView";
+
+const AnnualReportView = lazy(() => import("./views/AnnualReportView"));
 
 export default function Router() {
     return (
@@ -42,6 +45,11 @@ export default function Router() {
                     <Route element={<AdminLayout />}>
                         <Route path='/admin/config' element={<AdminConfigView />} />
                         <Route path='/admin/register-professional' element={<AdminRegisterProfessionalView />} />
+                        <Route path='/reports' element={
+                            <Suspense fallback={<p role="status">Cargando reporte…</p>}>
+                                <AnnualReportView />
+                            </Suspense>
+                        } />
                     </Route>
                 </Route>
 

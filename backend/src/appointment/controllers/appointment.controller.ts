@@ -29,7 +29,7 @@ export class AppointmentController {
     return this.appointmentService.findAll();
   }
 
-  @Auth(RoleUserEnum.PROFESSIONAL, RoleUserEnum.ADMIN)
+  @Auth(RoleUserEnum.ADMIN)
   @Get('reports/annual')
   @ApiQuery({ name: 'year', example: '2026', description: 'Año de las citas' })
   getAnnualReport(@Query() query: AnnualAppointmentReportQueryDto) {

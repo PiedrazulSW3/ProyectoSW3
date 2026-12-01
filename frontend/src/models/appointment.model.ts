@@ -1,5 +1,12 @@
 import api from "../config/axios"
-import type { AppointmentSlot, CreateAppointmentPayload, Appointment, StatusAppointment } from "../types"
+import type { AppointmentSlot, CreateAppointmentPayload, Appointment, StatusAppointment, AnnualAppointmentReport } from "../types"
+
+export async function getAnnualAppointmentReport(year: number, signal?: AbortSignal) {
+    const { data } = await api.get<AnnualAppointmentReport>('/appointments/reports/annual', {
+        params: { year }, signal,
+    })
+    return data
+}
 
 export async function getAvailableSlots(codProf: number, date: string): Promise<AppointmentSlot[]> {
     const { data } = await api.get<AppointmentSlot[]>('/appointments/generated', {

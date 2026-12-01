@@ -108,6 +108,20 @@ export type Appointment = {
     statusApp: StatusAppointment
 }
 
+export type AnnualAppointmentReport = {
+    year: number
+    totalAppointments: number
+    monthlyAverage: number
+    changeFromPreviousYearPercent: number | null
+    byMonth: { month: number; count: number }[]
+    byProfessional: {
+        codProf: number
+        professionalName: string
+        specialityProf: SpecialityProfEnum
+        count: number
+    }[]
+}
+
 export type AppointmentRow = {
     formattedTime: string;
     patientName: string;

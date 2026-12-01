@@ -32,7 +32,7 @@ export default function Header({ navigation, className, logoSrc }: HeaderProps) 
                         <Logo />
                     )}
                 </div>
-                <nav className="flex items-center">
+                <nav className={logoSrc ? "w-full min-w-0 md:ml-6 md:flex-1" : "flex items-center"}>
                     {navigation ?? defaultNavigation()}
                 </nav>
             </div>

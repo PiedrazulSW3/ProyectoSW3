@@ -8,7 +8,7 @@ export default function SchedulerNavigation() {
     const name = user?.nameUser ?? "Agendador";
 
     return (
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-6">
             <Link
                 to="/scheduler"
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${location.pathname.includes('/scheduler') ? 'bg-[#4f46e5] text-white' : 'text-gray-600 hover:text-gray-900'}`}
