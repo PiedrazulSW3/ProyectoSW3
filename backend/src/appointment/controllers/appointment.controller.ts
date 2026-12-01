@@ -16,6 +16,8 @@ import { StatusAppointment } from '../enums/statusAppointment.enum.js';
 import { SpecialityProfEnum } from '../../people/enums/professional.enums.js';
 import { Auth } from '../../auth/decorators/auth.decorator.js';
 import { RoleUserEnum } from '../../auth/enums/roleUser.enum.js';
+import { ApiQuery } from '@nestjs/swagger';
+import { AnnualAppointmentReportQueryDto } from '../dto/annualAppointmentReport.dto.js';
 
 @Controller('appointments')
 export class AppointmentController {
@@ -25,6 +27,13 @@ export class AppointmentController {
   @Get()
   findAll() {
     return this.appointmentService.findAll();
+  }
+
+  @Auth(RoleUserEnum.PROFESSIONAL, RoleUserEnum.ADMIN)
+  @Get('reports/annual')
+  @ApiQuery({ name: 'year', example: '2026', description: 'Año de las citas' })
+  getAnnualReport(@Query() query: AnnualAppointmentReportQueryDto) {
+    return this.appointmentService.getAnnualReport(Number(query.year));
   }
 
   @Auth()

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException, ValidationPipe } from '@nestjs/common';
 import { AppointmentController } from './src/appointment/controllers/appointment.controller.js';
 import { PatientController } from './src/people/controllers/patient.controller.js';
 import { ProfessionalController } from './src/people/controllers/professional.controller.js';
@@ -7,19 +7,35 @@ import { UserController } from './src/auth/controllers/user.controller.js';
 import { StatusAppointment } from './src/appointment/enums/statusAppointment.enum.js';
 import { SpecialityProfEnum } from './src/people/enums/professional.enums.js';
 import { RoleUserEnum } from './src/auth/enums/roleUser.enum.js';
+import { AnnualAppointmentReportQueryDto } from './src/appointment/dto/annualAppointmentReport.dto.js';
 
 const responseMock = () => ({ status: vi.fn(), location: vi.fn() });
 
 // CONTROLLER DE APPOINTMENT
 describe('AppointmentController', () => {
   const service = {
-    findAll: vi.fn(), generateAvailableSlots: vi.fn(),
+    findAll: vi.fn(), getAnnualReport: vi.fn(), generateAvailableSlots: vi.fn(),
     findFirstAvailableBySpeciality: vi.fn(), findByCodProf: vi.fn(),
     findByCodPatient: vi.fn(), findByStatus: vi.fn(),
     findByCodProfAndDate: vi.fn(), findByDateApp: vi.fn(), findById: vi.fn(),
     create: vi.fn(), update: vi.fn(), cancel: vi.fn(),
   };
   const controller = new AppointmentController(service as never);
+
+  it('consulta el reporte para el año solicitado', () => {
+    controller.getAnnualReport({ year: '2024' });
+    expect(service.getAnnualReport).toHaveBeenCalledWith(2024);
+  });
+
+  it.each([undefined, '', '0000', '26', '2026.5', '2026abc', ['2025', '2026']].map(year => ({ year })))(
+    'rechaza el año inválido $year',
+    async ({ year }) => {
+      const pipe = new ValidationPipe({ transform: true });
+      await expect(pipe.transform({ year }, {
+        type: 'query', metatype: AnnualAppointmentReportQueryDto,
+      })).rejects.toMatchObject({ status: 400 });
+    },
+  );
 
   it('delega findAll al servicio', () => {
     service.findAll.mockReturnValue('all');
