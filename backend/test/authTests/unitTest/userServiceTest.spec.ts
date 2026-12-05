@@ -34,7 +34,8 @@ describe('Pruebas unitarias del servicio de usuarios', () => {
 
   it('rechaza registrar una cédula existente', async () => {
     repositorio.existsBy.mockResolvedValue(true);
-    await expect(servicio.register({ cedUser: 123 } as never, null)).rejects.toBeInstanceOf(ConflictException);
+    //await expect(servicio.register({ cedUser: 123 } as never, null)).rejects.toBeInstanceOf(ConflictException);
+    await expect(servicio.register({ cedUser: 123, roleUser: RoleUserEnum.PATIENT } as never, null)).rejects.toBeInstanceOf(ConflictException);
     expect(keycloak.createUser).not.toHaveBeenCalled();
   });
 
@@ -44,7 +45,8 @@ describe('Pruebas unitarias del servicio de usuarios', () => {
     keycloak.deleteUser.mockResolvedValue(undefined);
     repositorio.create.mockReturnValue({});
     repositorio.save.mockRejectedValue(new Error('fallo de base de datos'));
-    await expect(servicio.register({ cedUser: 123 } as never, null)).rejects.toThrow('fallo de base de datos');
+    //await expect(servicio.register({ cedUser: 123 } as never, null)).rejects.toThrow('fallo de base de datos');
+    await expect(servicio.register({ cedUser: 123, roleUser: RoleUserEnum.PATIENT } as never, null)).rejects.toThrow('fallo de base de datos');
     expect(keycloak.deleteUser).toHaveBeenCalledWith('kc-1');
   });
 

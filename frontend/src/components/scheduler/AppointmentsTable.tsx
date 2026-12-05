@@ -1,5 +1,5 @@
 import AppointmentRow from "./AppointmentRow";
-import { useAppointmentRowViewModel } from "../../viewmodels/useAppointmentRowViewModel";
+import { toAppointmentRowViewModel } from "../../viewmodels/useAppointmentRowViewModel";
 import type { Appointment, StatusAppointment } from "../../types";
 
 type AppointmentsTableProps = {
@@ -127,7 +127,7 @@ export default function AppointmentsTable({
                         {!isLoading &&
                             !isError &&
                             appointments.map((appointment) => {
-                                const vm = useAppointmentRowViewModel(appointment);
+                                const vm = toAppointmentRowViewModel(appointment);
                                 return (
                                     <AppointmentRow
                                         key={appointment.codApp}

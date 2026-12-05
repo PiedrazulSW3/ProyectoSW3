@@ -1,9 +1,9 @@
 import { UserGroupIcon } from "@heroicons/react/24/outline";
 import DoctorCard from "./DoctorCard";
-import type { ProfessionalDraft } from "../../viewmodels/useAdminConfigViewModel";
+import type { ProfessionalDraft, DayLabel } from "../../viewmodels/useAdminConfigViewModel";
 
-const ALL_DAYS = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
-type DayLabel = (typeof ALL_DAYS)[number];
+//const ALL_DAYS = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
+//type DayLabel = (typeof ALL_DAYS)[number];
 
 type DoctorsAvailabilityCardProps = {
     drafts: ProfessionalDraft[];
