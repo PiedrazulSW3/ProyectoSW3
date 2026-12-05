@@ -46,22 +46,35 @@ export class PatientService {
         user: {
           cedUser: cedUser
         }
-      }
+      },
+      relations: { user: true }
     });
   }
 
   findByCodPatient(codPatient: number): Promise<Patient | null> { return this.patients.findOneBy({ codPatient }); }
 
   async update(cedUser: number, dto: UpdatePatientDto): Promise<Patient> {
+
     const patient = await this.findByIdPatient(cedUser);
     if (!patient) throw new NotFoundException('Paciente no encontrado');
-    const { phoneUser, ...fields } = dto;
-    Object.assign(patient, this.withoutNulls(fields));
-    if (phoneUser !== undefined && phoneUser !== null) {
-      patient.user.phoneUser = phoneUser.toString();
+
+    const { phoneUser, nameUser, lastNameUser, genderUser, ...patientFields } = dto;
+
+    Object.assign(patient, this.withoutNulls(patientFields));
+
+    if (patient.user) {
+      const userUpdates = this.withoutNulls({
+        nameUser,
+        lastNameUser,
+        genderUser,
+        phoneUser: phoneUser !== undefined && phoneUser !== null ? phoneUser.toString() : undefined,
+      });
+      Object.assign(patient.user, userUpdates);
+      await this.users.save(patient.user);
     }
-    const updated = await this.patients.save(patient);
-    return updated;
+
+    return this.patients.save(patient);
+
   }
 
   async deactivate(cedUser: number): Promise<void> {
@@ -70,10 +83,12 @@ export class PatientService {
         user: {
           cedUser: cedUser
         }
-      }
+      },
+      relations: { user: true }
     });
     if (!result) throw new NotFoundException('Paciente no encontrado');
     result.user.statusUser = StatusUserEnum.INACTIVE;
+    await this.users.save(result.user);
     await this.patients.save(result);
   }
 
