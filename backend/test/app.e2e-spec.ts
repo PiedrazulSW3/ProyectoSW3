@@ -1,29 +1,144 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module.js';
+//import type { App } from 'supertest/types';
+import { AppModule } from '../src/app.module.js';
+import { RoleUserEnum } from '../src/auth/enums/roleUser.enum.js';
+import { SpecialityProfEnum, TypeProfEnum } from '../src/people/enums/professional.enums.js';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+describe('API E2E (auth, people y appointments)', () => {
+  let app: INestApplication;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
+  beforeAll(async () => {
+    // Usa la misma base de datos de pruebas configurada en las pruebas de integración.
+    process.env.DB_HOST ??= 'localhost';
+    process.env.DB_PORT ??= '5433';
+    process.env.DB_USERNAME ??= 'piedrazul';
+    process.env.DB_PASSWORD ??= 'piedrazul_dev';
+    process.env.DB_NAME = 'bd_test';
+
+    const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+    );
+    app.enableCors();
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app?.close();
   });
 
-  afterEach(async () => {
-    await app.close();
-  });
+  it('registra y autentica usuarios, crea perfiles y agenda una cita', async () => {
+    const suffix = `${Date.now() % 100000}${Math.floor(Math.random() * 90) + 10}`;
+    const adminCedula = Number(`7${suffix}`);
+    const patientCedula = Number(`8${suffix}`);
+    const professionalCedula = Number(`9${suffix}`);
+    const password = 'E2eTest!2026';
+
+
+    const register = async (cedUser: number, roleUser: RoleUserEnum) => {
+      const response = await request(app.getHttpServer())
+        .post('/auth/register')
+        .send({
+          cedUser,
+          passwordUser: password,
+          nameUser: `E2E${roleUser}`,
+          lastNameUser: 'Test',
+          roleUser,
+          phoneUser: '3001234567',
+          genderUser: 'Otro',
+        })
+        .expect(201);
+      expect(response.body.data.cedUser).toBe(cedUser);
+    };
+
+    const login = async (cedUser: number): Promise<string> => {
+      const response = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ cedUser, password })
+        .expect(201);
+      expect(response.body.accessToken ?? response.body.token).toBeTruthy();
+      return response.body.accessToken ?? response.body.token;
+    };
+
+    await register(adminCedula, RoleUserEnum.ADMIN);
+    await register(patientCedula, RoleUserEnum.PATIENT);
+    await register(professionalCedula, RoleUserEnum.PROFESSIONAL);
+
+    const adminToken = await login(adminCedula);
+    const patientToken = await login(patientCedula);
+
+    await request(app.getHttpServer())
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.cedUser).toBe(adminCedula);
+        expect(body.role).toBe(RoleUserEnum.ADMIN);
+      });
+
+    const patientResponse = await request(app.getHttpServer())
+      .post('/patients')
+      .set('Authorization', `Bearer ${patientToken}`)
+      .send({ cedUser: patientCedula, dateBirthPatient: '1995-04-12' })
+      .expect(201);
+    const codPatient = patientResponse.body.codPatient as number;
+    expect(codPatient).toBeTruthy();
+
+    const professionalResponse = await request(app.getHttpServer())
+      .post('/professionals')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        cedUser: professionalCedula,
+        typeProf: TypeProfEnum.Doctor,
+        specialityProf: SpecialityProfEnum.General,
+        arrivalTime: '08:00',
+        departureTime: '16:00',
+        attentionInterval: 30,
+      })
+      .expect(201);
+    const codProf = professionalResponse.body.codProf as number;
+    expect(codProf).toBeTruthy();
+
+    await request(app.getHttpServer())
+      .get(`/patients/${patientCedula}`)
+      .set('Authorization', `Bearer ${patientToken}`)
+      .expect(200)
+      .expect(({ body }) => expect(body.codPatient).toBe(codPatient));
+    await request(app.getHttpServer())
+      .get(`/professionals/${codProf}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200)
+      .expect(({ body }) => expect(body.codProf).toBe(codProf));
+
+    const appointmentResponse = await request(app.getHttpServer())
+      .post('/appointments')
+      .set('Authorization', `Bearer ${patientToken}`)
+      .send({
+        codProf,
+        codPatient,
+        dateApp: '2099-06-15',
+        timeApp: '10:00',
+        descApp: 'E2E appointment flow',
+      })
+      .expect(201);
+    const codApp = appointmentResponse.body.data?.codApp;
+    expect(codApp).toBeTruthy();
+
+    await request(app.getHttpServer())
+      .get(`/appointments/${codApp}`)
+      .set('Authorization', `Bearer ${patientToken}`)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.codApp).toBe(codApp);
+        expect(body.patient.codPatient).toBe(codPatient);
+        expect(body.professional.codProf).toBe(codProf);
+      });
+  }, 120_000);
 });
