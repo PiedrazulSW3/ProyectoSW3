@@ -15,8 +15,7 @@ import { LoginRequestDto } from '../dto/loginRequest.dto.js';
 import { UpdateUserDto } from '../dto/updateUser.dto.js';
 import { RoleUserEnum } from '../enums/roleUser.enum.js';
 
-import { UseGuards, Req } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { UseGuards } from '@nestjs/common';
 import type { AuthenticatedUser } from '../strategies/jwt.strategy.js'
 import { OptionalJwtAuthGuard } from '../guards/optional-jwt-auth.guard.js';
 import { CurrentUser } from '../decorators/current-user.decorator.js';
@@ -32,7 +31,7 @@ export class UserController {
   }
 
   @Post('register')
-  //@UseGuards(OptionalJwtAuthGuard)
+  @UseGuards(OptionalJwtAuthGuard)
   register(
     @Body() dto: RegisterUserDto,
     @CurrentUser() actor: AuthenticatedUser | null,
