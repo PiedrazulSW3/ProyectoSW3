@@ -22,6 +22,7 @@ const patientsRepositoryMock = {
 
 const usersRepositoryMock = {
     findOneBy: vi.fn(),
+    save: vi.fn(),
 };
 
 
@@ -97,10 +98,11 @@ describe('Servicios de Paciente - Pruebas', ()=> {
         expect(patientsRepositoryMock.findOne).toHaveBeenCalledTimes(1);
         expect(patientsRepositoryMock.findOne).toHaveBeenCalledWith({
             where: {
-            user: {
-                cedUser: 1,
+                user: {
+                    cedUser: 1,
+                },
             },
-            },
+            relations: { user: true },
         });
     });
 
@@ -112,19 +114,22 @@ describe('Servicios de Paciente - Pruebas', ()=> {
         //definir lo que van a devolver los mocks
         patientsRepositoryMock.findOne.mockResolvedValue(pacienteEncontrado);
         patientsRepositoryMock.save.mockImplementation(async (patient) => patient);
+        usersRepositoryMock.save.mockReturnValue(usuario);
         //llamamos al servicio
 
         const resultado = await service.update(12345, actualizarPatDTO);
 
         // 4. Verificamos la prueba y los argumentos de la llamada
         expect(patientsRepositoryMock.findOne).toHaveBeenCalledWith({
-            where: { user: { cedUser:12345 } }
+            where: { user: { cedUser:12345 } },
+            relations: { user: true },
         });
         expect(patientsRepositoryMock.save).toHaveBeenCalledTimes(1);
         expect(patientsRepositoryMock.save).toHaveBeenCalledWith({
             user: {
                 phoneUser:'3100001112', // Verificamos que se convirtió a string y entró a user
             },
+            
         });
 
         // También podemos verificar el retorno
