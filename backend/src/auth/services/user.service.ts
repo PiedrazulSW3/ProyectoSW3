@@ -28,7 +28,7 @@ export class UserService {
     dto: RegisterUserDto,
     actor: AuthenticatedUser | null,
   ): Promise<ApiResponseDto<User>> {
-    //this.assertCanAssignRole(dto.roleUser, actor);
+    this.assertCanAssignRole(dto.roleUser, actor);
     if (await this.userRepository.existsBy({ cedUser: dto.cedUser })) {
       throw new ConflictException('Ya existe un usuario con esa cédula');
     }

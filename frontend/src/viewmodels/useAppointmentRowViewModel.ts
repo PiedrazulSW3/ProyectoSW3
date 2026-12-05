@@ -57,7 +57,8 @@ function formatTime(time: string): string {
 
 
 /** Propiedades de presentación a partir de una Appointment */
-export function useAppointmentRowViewModel(appointment: Appointment): AppointmentRow {
+//export function useAppointmentRowViewModel(appointment: Appointment): AppointmentRow {
+export function toAppointmentRowViewModel(appointment: Appointment): AppointmentRow {
     const status = statusConfig[appointment.statusApp] ?? statusConfig.SCHEDULED;
     const speciality = appointment.professional?.specialityProf ?? "";
     const specialityStyle =

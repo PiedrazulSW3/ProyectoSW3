@@ -1,12 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { useState, useEffect, useCallback } from "react"
+import { useState, useCallback } from "react"
 import { toast } from "sonner"
 import { isAxiosError } from "axios"
 import { getAllProfessionals, updateProfessional } from "../models/professional.model"
 import type { Professional } from "../types"
 
 const ALL_DAYS = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const
-type DayLabel = (typeof ALL_DAYS)[number]
+export type DayLabel = (typeof ALL_DAYS)[number]
 
 /* Convierte el string de dias no laborales del backend (que va de 0 a 6) en etiquetas (como LUN) */
 function unavailableToSet(raw: string | null): Set<DayLabel> {
@@ -68,11 +68,12 @@ export function useAdminConfigViewModel() {
     // Copias locales de los profesionales
     const [drafts, setDrafts] = useState<ProfessionalDraft[]>([])
 
-    useEffect(() => {
-        if (professionals) {
-            setDrafts(professionals.map(toDraft))
-        }
-    }, [professionals])
+    // Cuando llegan profesionales nuevos del backend, se regeneran los borradores
+    const [prevProfessionals, setPrevProfessionals] = useState<Professional[] | undefined>(undefined)
+    if (professionals !== prevProfessionals) {
+        setPrevProfessionals(professionals)
+        setDrafts(professionals ? professionals.map(toDraft) : [])
+    }
 
     // Mutaciones
     const updateDraft = useCallback(
