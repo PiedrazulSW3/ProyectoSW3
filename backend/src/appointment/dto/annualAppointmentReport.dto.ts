@@ -15,11 +15,14 @@ export interface ProfessionalAppointmentCount {
   count: number;
 }
 
-export interface AnnualAppointmentReport {
+export interface AnnualAppointmentSummary {
   year: number;
   totalAppointments: number;
   monthlyAverage: number;
   changeFromPreviousYearPercent: number | null;
   byMonth: { month: number; count: number }[];
+}
+
+export interface AnnualAppointmentReport extends AnnualAppointmentSummary {
   byProfessional: ProfessionalAppointmentCount[];
 }

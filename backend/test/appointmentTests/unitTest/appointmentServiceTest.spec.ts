@@ -108,4 +108,35 @@ describe('AppointmentService', () => {
     expect(report.byMonth[0]).toEqual({ month: 1, count: 2 });
     expect(report.byProfessional).toEqual([{ codProf: 7, professionalName: 'Ana Ruiz', specialityProf: 'General', count: 3 }]);
   });
+
+  it('limits both years of the personal report to the authenticated professional', async () => {
+    const query = {
+      innerJoin: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), addSelect: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(), andWhere: vi.fn().mockReturnThis(), groupBy: vi.fn().mockReturnThis(),
+      addGroupBy: vi.fn().mockReturnThis(), getRawMany: vi.fn().mockResolvedValue([
+        { year: 2024, month: 12, count: '2' },
+        { year: 2025, month: 1, count: '1' },
+        { year: 2025, month: 12, count: '2' },
+      ]),
+    };
+    repository.createQueryBuilder.mockReturnValue(query);
+    const report = await service.getMyAnnualReport(2025, 1234);
+    expect(query.innerJoin.mock.calls).toEqual([
+      ['appointment.professional', 'professional'], ['professional.user', 'account'],
+    ]);
+    expect(query.where).toHaveBeenCalledWith('account.cedUser = :cedUser', { cedUser: 1234 });
+    expect(query.andWhere).toHaveBeenCalledWith('appointment.dateApp BETWEEN :start AND :end', {
+      start: '2024-01-01', end: '2025-12-31',
+    });
+    expect(report).toEqual({
+      year: 2025, totalAppointments: 3, monthlyAverage: 0.25, changeFromPreviousYearPercent: 50,
+      byMonth: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2].map((count, i) => ({ month: i + 1, count })),
+    });
+
+    query.getRawMany.mockResolvedValue([]);
+    const empty = await service.getMyAnnualReport(2025, 5678);
+    expect(empty.totalAppointments).toBe(0);
+    expect(empty.changeFromPreviousYearPercent).toBeNull();
+    expect(empty.byMonth).toHaveLength(12);
+  });
 });

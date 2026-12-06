@@ -114,7 +114,7 @@ export type AnnualAppointmentReport = {
     monthlyAverage: number
     changeFromPreviousYearPercent: number | null
     byMonth: { month: number; count: number }[]
-    byProfessional: {
+    byProfessional?: {
         codProf: number
         professionalName: string
         specialityProf: SpecialityProfEnum

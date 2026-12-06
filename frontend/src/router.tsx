@@ -47,8 +47,20 @@ export default function Router() {
                         <Route path='/admin/register-professional' element={<AdminRegisterProfessionalView />} />
                         <Route path='/reports' element={
                             <Suspense fallback={<p role="status">Cargando reporte…</p>}>
-                                <AnnualReportView />
+                                <AnnualReportView scope="admin" />
                             </Suspense>
+                        } />
+                    </Route>
+                </Route>
+
+                <Route element={<ProtectedRoute allowedRoles={[ROLES.PROFESSIONAL]} />}>
+                    <Route element={<UserLayout />}>
+                        <Route path='/my-reports' element={
+                            <main className="mx-auto max-w-7xl px-6 py-8 lg:px-8">
+                                <Suspense fallback={<p role="status">Cargando reporte…</p>}>
+                                    <AnnualReportView scope="personal" />
+                                </Suspense>
+                            </main>
                         } />
                     </Route>
                 </Route>

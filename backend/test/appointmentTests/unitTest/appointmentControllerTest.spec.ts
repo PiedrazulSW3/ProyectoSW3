@@ -13,7 +13,7 @@ const responseMock = () => ({ status: vi.fn(), location: vi.fn() });
 // CONTROLLER DE APPOINTMENT
 describe('AppointmentController', () => {
   const service = {
-    findAll: vi.fn(), getAnnualReport: vi.fn(), generateAvailableSlots: vi.fn(),
+    findAll: vi.fn(), getAnnualReport: vi.fn(), getMyAnnualReport: vi.fn(), generateAvailableSlots: vi.fn(),
     findFirstAvailableBySpeciality: vi.fn(), findByCodProf: vi.fn(),
     findByCodPatient: vi.fn(), findByStatus: vi.fn(),
     findByCodProfAndDate: vi.fn(), findByDateApp: vi.fn(), findById: vi.fn(),
@@ -28,6 +28,13 @@ describe('AppointmentController', () => {
   it('consulta el reporte para el año solicitado', () => {
     controller.getAnnualReport({ year: '2024' });
     expect(service.getAnnualReport).toHaveBeenCalledWith(2024);
+  });
+
+  it('consulta el reporte personal con la identidad del médico autenticado', () => {
+    const actor = { keycloakId: 'medico', cedUser: 1234, roles: [RoleUserEnum.PROFESSIONAL] };
+    expect(Reflect.getMetadata(ROLES_KEY, controller.getMyAnnualReport)).toEqual([RoleUserEnum.PROFESSIONAL]);
+    controller.getMyAnnualReport({ year: '2025' }, actor);
+    expect(service.getMyAnnualReport).toHaveBeenCalledWith(2025, actor.cedUser);
   });
 
   it.each([undefined, '', '0000', '26', '2026.5', '2026abc', ['2025', '2026']].map(year => ({ year })))(

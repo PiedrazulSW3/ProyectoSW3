@@ -39,6 +39,16 @@ export class AppointmentController {
     return this.appointmentService.getAnnualReport(Number(query.year));
   }
 
+  @Auth(RoleUserEnum.PROFESSIONAL)
+  @Get('reports/annual/me')
+  @ApiQuery({ name: 'year', example: '2026', description: 'Año de las citas' })
+  getMyAnnualReport(
+    @Query() query: AnnualAppointmentReportQueryDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.appointmentService.getMyAnnualReport(Number(query.year), actor.cedUser);
+  }
+
   @Auth()
   @Get('generated')
   getGeneratedAppointments(

@@ -1,13 +1,22 @@
 import { ROLES, type Role } from "../config/roles"
 
+function decodePayload(token: string) {
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
+    return JSON.parse(atob(base64))
+}
+
 function isTokenExpired(token: string): boolean {
     try {
-        const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
-        const payload = JSON.parse(atob(base64))
+        const payload = decodePayload(token)
         return typeof payload.exp === "number" && payload.exp * 1000 < Date.now()
     } catch {
         return true
     }
+}
+
+export function getSessionSubject(): string | null {
+    const token = getToken()
+    return token ? decodePayload(token).sub ?? null : null
 }
 
 export function clearSession() {
@@ -46,8 +55,7 @@ export function getRoleFromToken(): Role | null {
     }
 
     try {
-        const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
-        const payload = JSON.parse(atob(base64))
+        const payload = decodePayload(token)
         // Keycloak guarda los roles en realm_access.roles
         const roles: string[] = payload.realm_access?.roles ?? []
         const validRoles = Object.values(ROLES) as string[]

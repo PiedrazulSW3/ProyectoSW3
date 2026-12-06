@@ -1,8 +1,11 @@
 import api from "../config/axios"
 import type { AppointmentSlot, CreateAppointmentPayload, Appointment, StatusAppointment, AnnualAppointmentReport } from "../types"
 
-export async function getAnnualAppointmentReport(year: number, signal?: AbortSignal) {
-    const { data } = await api.get<AnnualAppointmentReport>('/appointments/reports/annual', {
+export type ReportScope = "admin" | "personal"
+
+export async function getAnnualAppointmentReport(year: number, scope: ReportScope, signal?: AbortSignal) {
+    const endpoint = scope === "personal" ? "/appointments/reports/annual/me" : "/appointments/reports/annual"
+    const { data } = await api.get<AnnualAppointmentReport>(endpoint, {
         params: { year }, signal,
     })
     return data
