@@ -108,3 +108,72 @@ jobs:
 
       - name: Pruebas de integración
         run: npm run test:int
+
+  e2e:
+    name: Backend - pruebas E2E
+    runs-on: ubuntu-latest
+    needs: integration
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: piedrazul
+          POSTGRES_PASSWORD: piedrazul_dev
+          POSTGRES_DB: bd_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U piedrazul"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Usar npm 12 (misma versión que en desarrollo)
+        run: npm install -g npm@12
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Levantar Keycloak con el realm de pruebas
+        run: |
+          docker run -d --name keycloak -p 8080:8080 \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+            -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+            -v "${{ github.workspace }}/docker/keycloak/import:/opt/keycloak/data/import:ro" \
+            quay.io/keycloak/keycloak:26.6.2 start-dev --import-realm
+
+      - name: Esperar a que Keycloak esté listo
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/realms/piedrazul > /dev/null; then
+              echo "Keycloak listo"; exit 0
+            fi
+            sleep 5
+          done
+          echo "Keycloak no arrancó a tiempo"; docker logs keycloak; exit 1
+
+      - name: Pruebas E2E
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5433
+          DB_USERNAME: piedrazul
+          DB_PASSWORD: piedrazul_dev
+          KEYCLOAK_URL: http://localhost:8080
+          KEYCLOAK_REALM: piedrazul
+          KEYCLOAK_CLIENT_ID: piedrazul-backend
+          KEYCLOAK_CLIENT_SECRET: ${{ secrets.KEYCLOAK_TEST_CLIENT_SECRET }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+        run: npm run test:e2e
