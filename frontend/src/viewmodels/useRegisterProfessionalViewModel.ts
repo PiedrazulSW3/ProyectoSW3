@@ -24,11 +24,11 @@ export function useRegisterProfessionalViewModel() {
         specialityProf: '',
         arrivalTime: '',
         departureTime: '',
-        attentionInterval: 0,
+        attentionInterval: '' as unknown as number,
         passwordUser: '',
     }
 
-    const { register, reset, handleSubmit, formState: { errors } } = useForm({ defaultValues: initialValues })
+    const { register, reset, handleSubmit, formState: { errors } } = useForm({ defaultValues: initialValues, mode: 'all' })
     const navigate = useNavigate()
 
     const handleRegister = async (formData: RegisterProffesionalForm) => {
