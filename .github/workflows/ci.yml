@@ -67,3 +67,44 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  integration:
+    name: Backend - pruebas de integración
+    runs-on: ubuntu-latest
+    needs: backend
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: piedrazul
+          POSTGRES_PASSWORD: piedrazul_dev
+          POSTGRES_DB: bd_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U piedrazul"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+  steps:
+    - name: Descargar el código
+      uses: actions/checkout@v4
+
+    - name: Instalar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: backend/package-lock.json
+
+    - name: Usar npm 12 (misma versión que en desarrollo)
+      run: npm install -g npm@12
+
+    - name: Instalar dependencias
+      run: npm ci
+
+    - name: Pruebas de integración
+      run: npm run test:int
