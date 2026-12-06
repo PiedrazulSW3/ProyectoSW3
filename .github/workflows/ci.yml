@@ -89,22 +89,22 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-  steps:
-    - name: Descargar el código
-      uses: actions/checkout@v4
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
 
-    - name: Instalar Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 22
-        cache: npm
-        cache-dependency-path: backend/package-lock.json
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
-    - name: Usar npm 12 (misma versión que en desarrollo)
-      run: npm install -g npm@12
+      - name: Usar npm 12 (misma versión que en desarrollo)
+        run: npm install -g npm@12
 
-    - name: Instalar dependencias
-      run: npm ci
+      - name: Instalar dependencias
+        run: npm ci
 
-    - name: Pruebas de integración
-      run: npm run test:int
+      - name: Pruebas de integración
+        run: npm run test:int
