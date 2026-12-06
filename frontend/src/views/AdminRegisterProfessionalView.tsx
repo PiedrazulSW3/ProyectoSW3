@@ -3,6 +3,11 @@ import { Link } from "react-router-dom";
 import ErrorMessage from "../components/ErrorMessage";
 import { useRegisterProfessionalViewModel } from "../viewmodels/useRegisterProfessionalViewModel";
 
+// Reglas de formato de los campos del formulario
+const LETTERS_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/
+const CEDULA_REGEX = /^\d{6,10}$/
+const PHONE_REGEX = /^\d{10}$/
+
 export default function AdminRegisterProfessionalView() {
     const { register, handleSubmit, errors, handleRegister } = useRegisterProfessionalViewModel();
 
@@ -34,7 +39,10 @@ export default function AdminRegisterProfessionalView() {
                                     type="text"
                                     placeholder="Ej: Alejandro"
                                     className="w-full bg-white border border-gray-200 p-2.5 rounded-lg text-sm placeholder-slate-500 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-colors"
-                                    {...register('user.nameUser', { required: "Los nombres son obligatorios" })}
+                                    {...register('user.nameUser', {
+                                        required: "Los nombres son obligatorios",
+                                        pattern: { value: LETTERS_REGEX, message: "Los nombres solo pueden contener letras" }
+                                    })}
                                 />
                                 {errors.user?.nameUser && <ErrorMessage>{errors.user.nameUser.message}</ErrorMessage>}
                             </div>
@@ -46,7 +54,10 @@ export default function AdminRegisterProfessionalView() {
                                     type="text"
                                     placeholder="Ej: Martínez"
                                     className="w-full bg-white border border-gray-200 p-2.5 rounded-lg text-sm placeholder-slate-500 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-colors"
-                                    {...register('user.lastNameUser', { required: "Los apellidos son obligatorios" })}
+                                    {...register('user.lastNameUser', {
+                                        required: "Los apellidos son obligatorios",
+                                        pattern: { value: LETTERS_REGEX, message: "Los apellidos solo pueden contener letras" }
+                                    })}
                                 />
                                 {errors.user?.lastNameUser && <ErrorMessage>{errors.user.lastNameUser.message}</ErrorMessage>}
                             </div>
@@ -63,7 +74,10 @@ export default function AdminRegisterProfessionalView() {
                                         const target = e.target as HTMLInputElement;
                                         target.value = target.value.replace(/\D/g, '');
                                     }}
-                                    {...register('user.cedUser', { required: "La cédula es obligatoria" })}
+                                    {...register('user.cedUser', {
+                                        required: "La cédula es obligatoria",
+                                        pattern: { value: CEDULA_REGEX, message: "La cédula debe tener entre 6 y 10 dígitos" }
+                                    })}
                                 />
                                 {errors.user?.cedUser && <ErrorMessage>{errors.user.cedUser.message}</ErrorMessage>}
                             </div>
@@ -88,9 +102,17 @@ export default function AdminRegisterProfessionalView() {
                                 <input
                                     id="phoneUser"
                                     type="text"
-                                    placeholder="04125555555"
+                                    inputMode="numeric"
+                                    placeholder="3001234567"
                                     className="w-full bg-white border border-gray-200 p-2.5 rounded-lg text-sm placeholder-slate-500 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-colors"
-                                    {...register('user.phoneUser', { required: "El teléfono es obligatorio" })}
+                                    onInput={(e) => {
+                                        const target = e.target as HTMLInputElement;
+                                        target.value = target.value.replace(/\D/g, '');
+                                    }}
+                                    {...register('user.phoneUser', {
+                                        required: "El teléfono es obligatorio",
+                                        pattern: { value: PHONE_REGEX, message: "El teléfono debe tener 10 dígitos" }
+                                    })}
                                 />
                                 {errors.user?.phoneUser && <ErrorMessage>{errors.user.phoneUser.message}</ErrorMessage>}
                             </div>
@@ -104,7 +126,7 @@ export default function AdminRegisterProfessionalView() {
                                     className="w-full bg-white border border-gray-200 p-2.5 rounded-lg text-sm placeholder-slate-500 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-colors"
                                     {...register('passwordUser', {
                                         required: "La contraseña es obligatoria",
-                                        minLength: { value: 8, message: "La contraseña debe tener como minímo 8 caracteres" }
+                                        minLength: { value: 8, message: "La contraseña debe tener como mínimo 8 caracteres" }
                                     })}
                                 />
                                 {errors.passwordUser && <ErrorMessage>{errors.passwordUser.message}</ErrorMessage>}
@@ -157,10 +179,14 @@ export default function AdminRegisterProfessionalView() {
                                 <input
                                     id="attentionInterval"
                                     type="number"
+                                    min={5}
+                                    max={120}
                                     placeholder="ej: 5"
                                     className="w-full bg-white border border-gray-200 p-2.5 rounded-lg text-sm placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-colors"
                                     {...register('attentionInterval', {
-                                        required: "EL intervalo de atención es obligatorio",
+                                        required: "El intervalo de atención es obligatorio",
+                                        min: { value: 5, message: "El intervalo debe ser de mínimo 5 minutos" },
+                                        max: { value: 120, message: "El intervalo no puede superar los 120 minutos" },
                                     })}
                                 />
                                 {errors.attentionInterval && <ErrorMessage>{errors.attentionInterval.message}</ErrorMessage>}
@@ -176,7 +202,11 @@ export default function AdminRegisterProfessionalView() {
                                         id="startTime"
                                         type="time"
                                         className="w-full bg-white border border-gray-200 p-2.5 pl-9 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-colors"
-                                        {...register('arrivalTime', { required: "Hora de entrada es obligatoria" })}
+                                        {...register('arrivalTime', {
+                                            required: "Hora de entrada es obligatoria",
+                                            // Al cambiar la hora de entrada se vuelve a validar la de salida
+                                            deps: 'departureTime'
+                                        })}
                                     />
                                 </div>
                                 {errors.arrivalTime && <ErrorMessage>{errors.arrivalTime.message}</ErrorMessage>}
@@ -192,7 +222,11 @@ export default function AdminRegisterProfessionalView() {
                                         id="endTime"
                                         type="time"
                                         className="w-full bg-white border border-gray-200 p-2.5 pl-9 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-colors"
-                                        {...register('departureTime', { required: "Hora de salida es obligatoria" })}
+                                        {...register('departureTime', {
+                                            required: "Hora de salida es obligatoria",
+                                            validate: (value, formValues) =>
+                                                value > formValues.arrivalTime || "La hora de salida debe ser posterior a la hora de entrada"
+                                        })}
                                     />
                                 </div>
                                 {errors.departureTime && <ErrorMessage>{errors.departureTime.message}</ErrorMessage>}
