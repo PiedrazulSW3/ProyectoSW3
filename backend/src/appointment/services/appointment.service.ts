@@ -26,8 +26,26 @@ import { SpecialityProfEnum } from '../../people/enums/professional.enums.js';
 import { Professional } from '../../people/entities/professional.entity.js';
 import type {
   AnnualAppointmentReport,
+  AnnualAppointmentSummary,
   ProfessionalAppointmentCount,
 } from '../dto/annualAppointmentReport.dto.js';
+
+type MonthlyCount = { month: number; count: string };
+
+function summarizeYear(year: number, rows: MonthlyCount[], previousTotal: number): AnnualAppointmentSummary {
+  const byMonth = Array.from({ length: 12 }, (_, index) => ({ month: index + 1, count: 0 }));
+  for (const row of rows) byMonth[row.month - 1].count += Number(row.count);
+  const totalAppointments = byMonth.reduce((total, row) => total + row.count, 0);
+  return {
+    year,
+    totalAppointments,
+    monthlyAverage: Number((totalAppointments / 12).toFixed(2)),
+    changeFromPreviousYearPercent: previousTotal
+      ? Number((((totalAppointments - previousTotal) / previousTotal) * 100).toFixed(2))
+      : null,
+    byMonth,
+  };
+}
 
 @Injectable()
 export class AppointmentService {
@@ -117,7 +135,7 @@ export class AppointmentService {
       .addGroupBy('professional.codProf')
       .addGroupBy('account.codUser')
       .getRawMany<
-        Omit<ProfessionalAppointmentCount, 'count'> & { month: number; count: string }
+        Omit<ProfessionalAppointmentCount, 'count'> & MonthlyCount
       >();
 
     const previousCount = this.appointmentRepository
@@ -129,17 +147,10 @@ export class AppointmentService {
       .getCount();
 
     const [rows, previousTotal] = await Promise.all([monthlyCounts, previousCount]);
-    const byMonth = Array.from({ length: 12 }, (_, index) => ({
-      month: index + 1,
-      count: 0,
-    }));
     const professionals = new Map<number, ProfessionalAppointmentCount>();
-    let totalAppointments = 0;
 
     for (const row of rows) {
       const count = Number(row.count);
-      totalAppointments += count;
-      byMonth[row.month - 1].count += count;
       const professional = professionals.get(row.codProf);
       if (professional) {
         professional.count += count;
@@ -154,17 +165,34 @@ export class AppointmentService {
     }
 
     return {
-      year,
-      totalAppointments,
-      monthlyAverage: Number((totalAppointments / 12).toFixed(2)),
-      changeFromPreviousYearPercent: previousTotal
-        ? Number((((totalAppointments - previousTotal) / previousTotal) * 100).toFixed(2))
-        : null,
-      byMonth,
+      ...summarizeYear(year, rows, previousTotal),
       byProfessional: [...professionals.values()].sort(
         (a, b) => b.count - a.count || a.codProf - b.codProf,
       ),
     };
+  }
+
+  async getMyAnnualReport(year: number, cedUser: number): Promise<AnnualAppointmentSummary> {
+    const yearExpression = 'EXTRACT(YEAR FROM appointment.dateApp)::int';
+    const monthExpression = 'EXTRACT(MONTH FROM appointment.dateApp)::int';
+    const rows = await this.appointmentRepository.createQueryBuilder('appointment')
+      .innerJoin('appointment.professional', 'professional')
+      .innerJoin('professional.user', 'account')
+      .select(yearExpression, 'year')
+      .addSelect(monthExpression, 'month')
+      .addSelect('COUNT(*)', 'count')
+      .where('account.cedUser = :cedUser', { cedUser })
+      .andWhere('appointment.dateApp BETWEEN :start AND :end', {
+        start: `${String(year - 1).padStart(4, '0')}-01-01`,
+        end: `${year}-12-31`,
+      })
+      .groupBy(yearExpression)
+      .addGroupBy(monthExpression)
+      .getRawMany<MonthlyCount & { year: number }>();
+
+    const previousTotal = rows.filter(row => row.year === year - 1)
+      .reduce((total, row) => total + Number(row.count), 0);
+    return summarizeYear(year, rows.filter(row => row.year === year), previousTotal);
   }
 
   async findByCodProf(codProf: number): Promise<Appointment[]> {

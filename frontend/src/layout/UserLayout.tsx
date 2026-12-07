@@ -12,7 +12,7 @@ export default function UserLayout() {
     return (
         <>
             <div className="bg-custom-light min-h-screen">
-                <Header navigation={usesSchedulerMenu ? <SchedulerNavigation /> : undefined} />
+                <Header navigation={usesSchedulerMenu ? <SchedulerNavigation isProfessional={role === ROLES.PROFESSIONAL} /> : undefined} />
                 <Outlet />
             </div>
             <Toaster position="top-right" />

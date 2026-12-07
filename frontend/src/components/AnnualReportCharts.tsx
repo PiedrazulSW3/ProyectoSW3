@@ -26,6 +26,7 @@ const titleClass = "mb-8 flex items-center justify-between gap-2 text-lg font-se
 const chartHeight = "relative h-72 sm:h-96"
 
 export default function AnnualReportCharts({ report }: { report: AnnualAppointmentReport }) {
+    const { byProfessional } = report
     const monthlyCanvas = useRef<HTMLCanvasElement>(null)
     const professionalCanvas = useRef<HTMLCanvasElement>(null)
 
@@ -47,7 +48,7 @@ export default function AnnualReportCharts({ report }: { report: AnnualAppointme
     }, [report.byMonth])
 
     useEffect(() => {
-        if (!professionalCanvas.current) return
+        if (!professionalCanvas.current || !byProfessional) return
         const options = chartOptions()
         const bars = new Chart(professionalCanvas.current, {
             type: "bar",
@@ -63,35 +64,35 @@ export default function AnnualReportCharts({ report }: { report: AnnualAppointme
                 } },
             },
             data: {
-                labels: report.byProfessional.map(row => row.professionalName),
+                labels: byProfessional.map(row => row.professionalName),
                 datasets: [{
-                    label: "Citas", data: report.byProfessional.map(row => row.count),
-                    backgroundColor: report.byProfessional.map((_, index) => barColors[index % barColors.length]),
+                    label: "Citas", data: byProfessional.map(row => row.count),
+                    backgroundColor: byProfessional.map((_, index) => barColors[index % barColors.length]),
                     categoryPercentage: 0.88, barPercentage: 0.9,
                 }],
             },
         })
         return () => bars.destroy()
-    }, [report.byProfessional])
+    }, [byProfessional])
 
     return (
-        <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+        <div className={`grid gap-6 lg:gap-8 ${byProfessional ? "lg:grid-cols-2" : ""}`}>
             <section className={cardClass} aria-labelledby="monthly-chart-title">
                 <h2 id="monthly-chart-title" className={titleClass}>Citas por Mes <PresentationChartLineIcon aria-hidden className="size-5 text-indigo-400" /></h2>
                 <div className={chartHeight}><canvas ref={monthlyCanvas} aria-hidden="true" /></div>
                 <ul className="sr-only">{report.byMonth.map(row => <li key={row.month}>{months[row.month - 1]}: {row.count} citas</li>)}</ul>
             </section>
-            <section className={cardClass} aria-labelledby="professional-chart-title">
+            {byProfessional && <section className={cardClass} aria-labelledby="professional-chart-title">
                 <h2 id="professional-chart-title" className={titleClass}>Citas por Médico <ChartBarIcon aria-hidden className="size-5 text-indigo-400" /></h2>
-                {report.byProfessional.length ? <>
+                {byProfessional.length ? <>
                     <div className="overflow-x-auto">
-                        <div className={chartHeight} style={{ minWidth: report.byProfessional.length * 94 + 36 }}>
+                        <div className={chartHeight} style={{ minWidth: byProfessional.length * 94 + 36 }}>
                             <canvas ref={professionalCanvas} aria-hidden="true" />
                         </div>
                     </div>
-                    <ul className="sr-only">{report.byProfessional.map(row => <li key={row.codProf}>{row.professionalName}: {row.count} citas</li>)}</ul>
+                    <ul className="sr-only">{byProfessional.map(row => <li key={row.codProf}>{row.professionalName}: {row.count} citas</li>)}</ul>
                 </> : <p className={`${chartHeight} grid place-items-center text-center text-sm text-gray-500`}>Sin citas registradas en {report.year}.</p>}
-            </section>
+            </section>}
         </div>
     )
 }
