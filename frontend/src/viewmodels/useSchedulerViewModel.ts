@@ -9,9 +9,15 @@ import {
 } from "../models/appointment.model"
 import { getAllProfessionals } from "../models/professional.model"
 import type { Appointment, Professional, StatusAppointment } from "../types"
+import { ROLES } from "../config/roles"
+import { getRoleFromToken } from "../utils/session"
+
+const APPOINTMENTS_PER_PAGE = 10
 
 export function useSchedulerViewModel() {
     const queryClient = useQueryClient()
+    const isProfessional = getRoleFromToken() === ROLES.PROFESSIONAL
+    const [requestedPage, setPage] = useState(1)
 
     // Filtros para la busqueda
     const [filterCodProf, setFilterCodProf] = useState<number | null>(null)
@@ -63,11 +69,15 @@ export function useSchedulerViewModel() {
         result = [...result].sort((a, b) => {
             const dateCmp = a.dateApp.localeCompare(b.dateApp)
             if (dateCmp !== 0) return -dateCmp
-            return a.timeApp.localeCompare(b.timeApp)
+            return a.timeApp.localeCompare(b.timeApp) || a.codApp - b.codApp
         })
 
         return result
     }, [allAppointments, filterCodProf, filterDate, filterCedula])
+
+    const pageCount = Math.max(1, Math.ceil(filteredAppointments.length / APPOINTMENTS_PER_PAGE))
+    const page = Math.min(requestedPage, pageCount)
+    const offset = (page - 1) * APPOINTMENTS_PER_PAGE
 
     // ACtualizar el estado de una cita
     const { mutate: changeStatus, isPending: isChangingStatus } = useMutation({
@@ -104,6 +114,7 @@ export function useSchedulerViewModel() {
 
     // Acciones
     function handleFilter() {
+        setPage(1)
         queryClient.invalidateQueries({ queryKey: ["scheduler", "appointments"] })
     }
 
@@ -154,16 +165,26 @@ export function useSchedulerViewModel() {
     return {
         // Filtros
         filterCodProf,
-        setFilterCodProf,
+        setFilterCodProf(value: number | null) {
+            setFilterCodProf(value)
+            setPage(1)
+        },
         filterDate,
-        setFilterDate,
+        setFilterDate(value: string) {
+            setFilterDate(value)
+            setPage(1)
+        },
         filterCedula,
-        setFilterCedula,
+        setFilterCedula(value: string) {
+            setFilterCedula(value)
+            setPage(1)
+        },
         handleFilter,
 
         // Datos
         professionals,
-        appointments: filteredAppointments,
+        appointments: isProfessional ? filteredAppointments.slice(offset, offset + APPOINTMENTS_PER_PAGE) : filteredAppointments,
+        pagination: isProfessional ? { page, pageCount, onPageChange: setPage } : undefined,
         totalAppointments: filteredAppointments.length,
         isLoadingAppointments,
         isErrorAppointments,

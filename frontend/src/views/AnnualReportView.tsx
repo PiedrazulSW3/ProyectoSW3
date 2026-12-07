@@ -1,5 +1,3 @@
-import { useState, type FormEvent } from "react"
-import { ArrowPathIcon } from "@heroicons/react/24/outline"
 import AnnualReportCharts from "../components/AnnualReportCharts"
 import type { ReportScope } from "../models/appointment.model"
 import { useAnnualReportViewModel } from "../viewmodels/useAnnualReportViewModel"
@@ -12,19 +10,11 @@ const valueClass = "mt-1 text-3xl font-bold tracking-tight text-custom-dark"
 const fieldClass = "h-10 rounded-lg border border-gray-300 bg-white px-3 text-gray-800 shadow-sm focus:outline-indigo-600"
 
 export default function AnnualReportView({ scope }: { scope: ReportScope }) {
-    const { currentYear, year, report, isFetching, isError, updateReport } = useAnnualReportViewModel(scope)
+    const { currentYear, selection, setSelection, customYear, setCustomYear, year, report, isFetching, isError } = useAnnualReportViewModel(scope)
     const personal = scope === "personal"
-    const [selection, setSelection] = useState(String(currentYear))
-    const [customYear, setCustomYear] = useState("")
     const leader = report?.byProfessional?.[0]
     const change = report?.changeFromPreviousYearPercent
     const specialty = SPECIALTIES.find(item => item.value === leader?.specialityProf)?.label
-
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-        const selectedYear = Number(selection === "custom" ? customYear : selection)
-        updateReport(selectedYear)
-    }
 
     return (
         <div className="pb-10">
@@ -33,23 +23,21 @@ export default function AnnualReportView({ scope }: { scope: ReportScope }) {
                     <h1 className="text-2xl font-bold text-gray-900">{personal ? "Mis reportes de citas" : "Reportes de Gestión"}</h1>
                     <p className="mt-0.5 text-gray-500">{personal ? "Consulta cuántas citas tienes asignadas por mes y por año." : "Análisis detallado de la cantidad de citas y rendimiento médico."}</p>
                 </div>
-                <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <label className={labelClass} htmlFor="report-year">Año:</label>
                     <select id="report-year" value={selection} onChange={event => setSelection(event.target.value)} className={fieldClass}>
                         {Array.from({ length: 12 }, (_, i) => currentYear + 1 - i).map(option => <option key={option}>{option}</option>)}
                         <option value="custom">Otro año…</option>
                     </select>
-                    {selection === "custom" && <input aria-label="Otro año" type="number" min={1000} max={9999} required
+                    {selection === "custom" && <input aria-label="Otro año" type="text" inputMode="numeric" maxLength={4}
+                        aria-describedby={year === null ? "report-year-hint" : undefined}
                         placeholder="AAAA" value={customYear} onChange={event => setCustomYear(event.target.value)}
                         className={`${fieldClass} w-24`} />}
-                    <button type="submit" className="flex h-10 items-center gap-2 rounded-lg bg-custom-blue px-4 font-medium text-white hover:bg-custom-indigo">
-                        <ArrowPathIcon aria-hidden className={`size-4 ${isFetching ? "animate-spin motion-reduce:animate-none" : ""}`} />
-                        Actualizar
-                    </button>
-                </form>
+                </div>
             </header>
+            {year === null && <p id="report-year-hint" className="text-sm text-gray-600">Escribe un año entre 1000 y 9999 para ver el reporte.</p>}
             {isError && <p role="alert" className="mb-6 rounded-lg border border-red-200 bg-white px-5 py-4 text-red-700">
-                No se pudo cargar el reporte de {year}. Pulsa Actualizar para reintentar.
+                No se pudo actualizar el reporte de {year}. Se reintentará automáticamente.
             </p>}
             {isFetching && !report && <p role="status" className="rounded-xl bg-white p-6 text-gray-600">Cargando reporte de {year}…</p>}
             {report && <>

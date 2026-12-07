@@ -4,6 +4,7 @@ import type { Appointment, StatusAppointment } from "../../types";
 
 type AppointmentsTableProps = {
     appointments: Appointment[];
+    pagination?: { page: number; pageCount: number; onPageChange: (page: number) => void };
     totalAppointments: number;
     displayDate: string;
     isLoading: boolean;
@@ -14,8 +15,11 @@ type AppointmentsTableProps = {
     isCancelling: boolean;
 };
 
+const pageButtonClass = "min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50";
+
 export default function AppointmentsTable({
     appointments,
+    pagination,
     totalAppointments,
     displayDate,
     isLoading,
@@ -143,6 +147,21 @@ export default function AppointmentsTable({
                     </tbody>
                 </table>
             </div>
+            {!isLoading && !isError && pagination && pagination.pageCount > 1 && (
+                <nav aria-label="Páginas de citas" className="flex flex-wrap items-center justify-center gap-3 border-t border-slate-200 px-4 py-3">
+                    <button type="button" className={pageButtonClass} disabled={pagination.page === 1}
+                        onClick={() => pagination.onPageChange(pagination.page - 1)}>
+                        Anterior
+                    </button>
+                    <span aria-live="polite" className="text-sm text-slate-600">
+                        Página {pagination.page} de {pagination.pageCount}
+                    </span>
+                    <button type="button" className={pageButtonClass} disabled={pagination.page === pagination.pageCount}
+                        onClick={() => pagination.onPageChange(pagination.page + 1)}>
+                        Siguiente
+                    </button>
+                </nav>
+            )}
         </div>
     );
 }
