@@ -28,7 +28,7 @@ export default function AppointmentsTable({
     return (
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             {/* Encabezado de la tabla */}
-            <div className="px-6 py-5 flex items-center justify-between border-b border-slate-100">
+            <div className="px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
                 <h2 className="text-lg font-bold text-slate-800">
                     Listado de Citas –{" "}
                     <span className="text-slate-600 font-semibold">
@@ -42,7 +42,7 @@ export default function AppointmentsTable({
 
             {/* Tabla */}
             <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="agenda-table w-full">
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-50/50">
                             <th className="text-left py-3 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">

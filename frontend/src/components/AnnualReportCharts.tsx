@@ -16,7 +16,7 @@ const chartOptions = (): ChartOptions<"bar" | "line"> => ({
     interaction: { mode: "index", intersect: false },
     plugins: { tooltip: { displayColors: false } },
     scales: {
-        x: { grid: { color: "#eef2ff" }, ticks: { color: "#475569", maxRotation: 0, autoSkip: false } },
+        x: { grid: { color: "#eef2ff" }, ticks: { color: "#475569", maxRotation: 0, autoSkip: true } },
         y: { beginAtZero: true, suggestedMax: 1, ticks: { precision: 0, maxTicksLimit: 9, color: "#475569" }, grid: { color: "#eef2ff" } },
     },
 })

@@ -21,9 +21,9 @@ export default function DoctorCard({ draft, onUpdateDraft, onToggleDay }: Doctor
     const { codProf, name, speciality, arrivalTime, departureTime, attentionInterval, unavailableDays, dirty } = draft;
 
     return (
-        <div className={`border rounded-lg p-5 transition-all duration-200 ${dirty ? "border-indigo-300 bg-indigo-50/30 shadow-md" : "border-gray-100"}`}>
+        <div className={`border rounded-lg p-3 sm:p-5 transition-all duration-200 ${dirty ? "border-indigo-300 bg-indigo-50/30 shadow-md" : "border-gray-100"}`}>
             {/* Header*/}
-            <div className="flex items-start justify-between mb-5">
+            <div className="flex flex-wrap items-start justify-between gap-2 break-words mb-5">
                 <div>
                     <h4 className="font-semibold text-gray-900 text-lg leading-tight">{name}</h4>
                     <span className="text-xs font-semibold text-indigo-500 uppercase tracking-wide">
@@ -87,7 +87,7 @@ export default function DoctorCard({ draft, onUpdateDraft, onToggleDay }: Doctor
             {/* Dias laborales */}
             <div>
                 <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Días laborales</p>
-                <div className="grid grid-cols-7 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2">
                     {ALL_DAYS.map((day) => {
                         const isUnavailable = unavailableDays.has(day);
                         const isActive = !isUnavailable;
