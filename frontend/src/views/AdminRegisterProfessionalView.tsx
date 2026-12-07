@@ -21,7 +21,7 @@ export default function AdminRegisterProfessionalView() {
             </div>
 
             {/* Formulario */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-10">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-8 md:p-10">
                 <form onSubmit={handleSubmit(handleRegister)} noValidate>
 
                     {/* Datos Personales */}
@@ -31,7 +31,7 @@ export default function AdminRegisterProfessionalView() {
                             <h3 className="text-lg font-bold text-slate-800">Datos Personales</h3>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                             <div className="space-y-1.5">
                                 <label htmlFor="nameUser" className="text-[13px] font-bold text-slate-700">Nombre</label>
                                 <input
@@ -143,7 +143,7 @@ export default function AdminRegisterProfessionalView() {
                             <h3 className="text-lg font-bold text-slate-800">Perfil y Horarios Profesionales</h3>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                             <div className="space-y-1.5">
                                 <label htmlFor="professionalType" className="text-[13px] font-bold text-slate-700">Tipo de Profesional</label>
                                 <select

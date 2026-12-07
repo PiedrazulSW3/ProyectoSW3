@@ -9,7 +9,7 @@ export default function LoginView() {
         <>
             <form
                 onSubmit={handleSubmit(handleLogin)}
-                className="max-w-lg mx-auto bg-white px-10 py-10 rounded-2xl space-y-10 mt-10 shadow-xl"
+                className="max-w-lg mx-auto bg-white px-5 py-6 sm:p-10 rounded-2xl space-y-6 sm:space-y-10 sm:mt-10 shadow-xl"
                 noValidate
             >
 
@@ -39,7 +39,7 @@ export default function LoginView() {
 
                 </div>
                 <div className="grid grid-cols-1 space-y-3">
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
                         <label htmlFor="password" className="text-lg font-medium text-slate-800 ">Contraseña</label>
                         <Link to="/" className="text-sm text-custom-blue hover:underline">
                             ¿Olvidaste tu contraseña?

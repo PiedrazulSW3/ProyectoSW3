@@ -10,7 +10,7 @@ export default function HomeView() {
                 <section className="bg-custom-blue py-10 min-h-[70vh] flex items-center bg-no-repeat bg-right-top lg:bg-home lg:bg-home-xl">
                     <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-10 lg:gap-28 w-full px-6 lg:px-8">
                         <div className="lg:w-7/12 space-y-8">
-                            <h1 className="text-5xl lg:text-6xl font-bold text-white leading-tight">
+                            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight">
                                 Tu salud en manos expertas, a un clic de distancia.
                             </h1>
                             <p className="text-lg lg:text-xl text-white opacity-90">

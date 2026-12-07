@@ -74,7 +74,7 @@ export default function ScheduleAppointmentView() {
 
                 {/* Columna derecha */}
                 <div className="lg:col-span-8 space-y-6">
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-8 relative">
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-8 space-y-8 relative">
                         {/* Título */}
                         <div className="border-b border-gray-100 pb-4">
                             <h2 className="text-2xl font-bold text-gray-900">Agendar Nueva Cita</h2>
@@ -88,10 +88,10 @@ export default function ScheduleAppointmentView() {
                         ) : (
                             <>
                                 {/* Stepper Header */}
-                                <div className="py-4 pb-10">
+                                <div className="py-2 sm:py-4 sm:pb-10">
                                     <ol role="list" className="flex items-center w-full">
                                         {STEPS.map((step, stepIdx) => (
-                                            <li key={step.name} className={`relative flex items-center ${stepIdx !== STEPS.length - 1 ? 'w-full' : ''}`}>
+                                            <li key={step.name} aria-current={step.id === currentStep ? 'step' : undefined} className={`relative flex items-center ${stepIdx !== STEPS.length - 1 ? 'w-full' : ''}`}>
                                                 <div className="relative flex flex-col items-center justify-center">
                                                     <div className={`z-10 flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-200 ${step.id < currentStep ? 'bg-custom-blue text-white shadow-sm' :
                                                         step.id === currentStep ? 'border-2 border-custom-blue bg-white text-custom-blue shadow-sm' :
@@ -103,7 +103,7 @@ export default function ScheduleAppointmentView() {
                                                             <span className="text-sm font-semibold">{step.id}</span>
                                                         )}
                                                     </div>
-                                                    <div className={`absolute top-12 left-1/2 -translate-x-1/2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 ${step.id <= currentStep ? 'text-gray-900' : 'text-gray-400'
+                                                    <div className={`sr-only sm:not-sr-only sm:absolute sm:top-12 sm:left-1/2 -translate-x-1/2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 ${step.id <= currentStep ? 'text-gray-900' : 'text-gray-400'
                                                         }`}>
                                                         {step.name}
                                                     </div>
@@ -115,6 +115,7 @@ export default function ScheduleAppointmentView() {
                                             </li>
                                         ))}
                                     </ol>
+                                    <p className="mt-3 text-sm font-semibold text-gray-700 sm:hidden">Paso {currentStep} de {STEPS.length} · {STEPS[currentStep - 1].name}</p>
                                 </div>
 
                                 {/* Contenido del Paso */}

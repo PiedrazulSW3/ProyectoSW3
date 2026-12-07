@@ -10,38 +10,38 @@ export default function HomeNavigation() {
 
     return (
         <>
-            <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
+            <div className="grid grid-cols-2 items-center gap-2 text-center sm:flex sm:flex-wrap sm:justify-center sm:gap-4 lg:gap-6">
 
                 <a
                     href="#sobre-nosotros"
-                    className="text-slate-600 hover:text-custom-blue text-lg transition-colors"
+                    className="text-slate-600 hover:text-custom-blue text-base lg:text-lg transition-colors"
                 >
                     Sobre Nosotros
                 </a>
                 <a
                     href="#especialidades"
-                    className="text-slate-600 hover:text-custom-blue text-lg transition-colors"
+                    className="text-slate-600 hover:text-custom-blue text-base lg:text-lg transition-colors"
                 >
                     Especialidades
                 </a>
 
                 {isLoggedIn ? (
                     <>
-                        <LogoutButton className="text-slate-600 hover:text-custom-blue text-lg cursor-pointer transition-colors" />
+                        <LogoutButton className="text-slate-600 hover:text-custom-blue text-base lg:text-lg cursor-pointer transition-colors" />
                         <Link
-                            className=" bg-custom-blue text-white py-2 px-6 font-semibold text-lg cursor-pointer rounded-md"
+                            className=" bg-custom-blue text-white py-2 px-6 font-semibold text-base lg:text-lg cursor-pointer rounded-md"
                             to={ROLE_HOME[role]}
                         >Ir a mi panel</Link>
                     </>
                 ) : (
                     <>
                         <Link
-                            className="text-slate-600 hover:text-custom-blue text-lg cursor-pointer"
+                            className="text-slate-600 hover:text-custom-blue text-base lg:text-lg cursor-pointer"
                             to='/auth/login'
                         >Iniciar sesión</Link>
 
                         <Link
-                            className=" bg-custom-blue text-white py-2 px-6 font-semibold text-lg cursor-pointer rounded-md"
+                            className=" bg-custom-blue text-white py-2 px-6 font-semibold text-base lg:text-lg cursor-pointer rounded-md"
                             to='/auth/register'
                         >Registrarse</Link>
                     </>

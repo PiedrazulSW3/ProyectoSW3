@@ -15,7 +15,7 @@ type DoctorsAvailabilityCardProps = {
 
 export default function DoctorsAvailabilityCard({ drafts, isLoading, isError, onUpdateDraft, onToggleDay }: DoctorsAvailabilityCardProps) {
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2 text-gray-800">
                     <UserGroupIcon className="w-5 h-5 text-indigo-600" />

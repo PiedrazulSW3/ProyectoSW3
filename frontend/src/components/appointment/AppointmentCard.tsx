@@ -29,11 +29,11 @@ export default function AppointmentCard({
 }: AppointmentCardProps) {
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
-            <div className="p-6 flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between">
-                <div className="flex gap-6 items-start sm:items-center">
+            <div className="p-4 sm:p-6 flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between">
+                <div className="min-w-0 max-w-full">
                     <div className="space-y-3">
-                        <div className="flex items-center gap-3">
-                            <h3 className="text-xl font-bold text-gray-900">{doctorName}</h3>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <h3 className="break-words text-xl font-bold text-gray-900">{doctorName}</h3>
                             <span
                                 className={`inline-block text-xs font-medium px-3 py-1 rounded-full ring-1 ${specialityStyle}`}
                             >
@@ -41,7 +41,7 @@ export default function AppointmentCard({
                             </span>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row gap-2 sm:gap-6 text-sm text-gray-500">
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-6 text-sm text-gray-500">
                             <div className="flex items-center gap-2">
                                 <CalendarIcon className="w-5 h-5 text-custom-blue" />
                                 <span>{date}</span>

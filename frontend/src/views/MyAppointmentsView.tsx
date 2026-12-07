@@ -30,7 +30,7 @@ export default function MyAppointmentsView() {
                                     className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 animate-pulse"
                                 >
                                     <div className="flex gap-6 items-center">
-                                        <div className="space-y-3 flex-1">
+                                        <div className="min-w-0 space-y-3 flex-1">
                                             <div className="flex items-center gap-3">
                                                 <div className="h-5 bg-gray-200 rounded w-40" />
                                                 <div className="h-5 bg-gray-200 rounded-full w-24" />

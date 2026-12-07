@@ -9,11 +9,11 @@ export default function AdminLayout() {
             <div className="bg-custom-light min-h-screen font-sans">
                 <Header
                     navigation={<AdminNavigation />}
-                    className="bg-custom-dark text-white py-3 shadow-md sticky top-0 z-50"
+                    className="bg-custom-dark text-white py-3 shadow-md lg:sticky top-0 z-50"
                     logoSrc="/logo-blanco.svg"
                 />
 
-                <main className="mx-auto max-w-7xl px-6 lg:px-8 py-8">
+                <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
                     <Outlet />
                 </main>
             </div>

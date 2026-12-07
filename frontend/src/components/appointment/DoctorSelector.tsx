@@ -75,7 +75,7 @@ export default function DoctorSelector({
                             >
                                 <div className="flex-1 min-w-0">
                                     <p
-                                        className={`font-semibold text-sm truncate ${
+                                        className={`font-semibold text-sm break-words ${
                                             isSelected ? 'text-custom-blue' : 'text-gray-900'
                                         }`}
                                     >

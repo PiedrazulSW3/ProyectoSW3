@@ -25,7 +25,7 @@ export default function FilterExportBar({
     onExportCSV,
 }: FilterExportBarProps) {
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
             <div className="flex flex-col lg:flex-row items-end gap-4">
                 {/* Médico / Terapeuta */}
                 <div className="flex-1 min-w-0 w-full lg:w-auto">
@@ -79,17 +79,17 @@ export default function FilterExportBar({
                 </div>
 
                 {/* Botones */}
-                <div className="flex items-center gap-3 w-full lg:w-auto">
+                <div className="grid w-full gap-3 sm:flex lg:w-auto">
                     <button
                         onClick={onFilter}
-                        className="flex items-center gap-2 bg-custom-blue hover:bg-custom-indigo text-white font-semibold text-sm px-6 py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all cursor-pointer"
+                        className="flex items-center justify-center gap-2 bg-custom-blue hover:bg-custom-indigo text-white font-semibold text-sm px-6 py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all cursor-pointer"
                     >
                         <FunnelIcon className="w-4 h-4" />
                         Filtrar
                     </button>
                     <button
                         onClick={onExportCSV}
-                        className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm px-6 py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all cursor-pointer"
+                        className="flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm px-6 py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all cursor-pointer"
                     >
                         <ArrowDownTrayIcon className="w-4 h-4" />
                         Exportar CSV

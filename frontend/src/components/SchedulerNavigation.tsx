@@ -13,7 +13,7 @@ export default function SchedulerNavigation({ isProfessional }: { isProfessional
         <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-6">
             <NavLink to="/scheduler" className={navigationClass}>Agenda</NavLink>
             {isProfessional && <NavLink to="/my-reports" className={navigationClass}>Mis reportes</NavLink>}
-            <div className="text-right">
+            <div className="min-w-0 max-w-full break-words text-center sm:text-right">
                 <p className="text-xs text-gray-500 leading-none">Bienvenido,</p>
                 <p className="text-sm font-semibold text-gray-900 leading-tight">{name}</p>
             </div>

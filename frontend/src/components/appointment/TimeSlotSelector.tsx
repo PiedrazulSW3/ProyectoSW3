@@ -83,7 +83,7 @@ export default function TimeSlotSelector({
                     )}
 
                     {!isLoadingSlots && !isErrorSlots && availableSlots.length > 0 && (
-                        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2">
+                        <div className="grid grid-cols-2 min-[400px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2">
                             {availableSlots.map((slot) => {
                                 const isSelected =
                                     selectedSlot?.timeApp === slot.timeApp &&

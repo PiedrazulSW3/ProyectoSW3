@@ -21,8 +21,8 @@ export default function Header({ navigation, className, logoSrc }: HeaderProps) 
     }
 
     return (
-        <header className={className ?? "bg-white py-4 shadow-sm sticky top-0 z-50"}>
-            <div className="mx-auto max-w-7xl px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0">
+        <header className={className ?? "bg-white py-4 shadow-sm lg:sticky top-0 z-50"}>
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-3">
                 <div className="flex-shrink-0">
                     {logoSrc ? (
                         <Link to={'/'}>
@@ -32,7 +32,7 @@ export default function Header({ navigation, className, logoSrc }: HeaderProps) 
                         <Logo />
                     )}
                 </div>
-                <nav className={logoSrc ? "w-full min-w-0 md:ml-6 md:flex-1" : "flex items-center"}>
+                <nav className={logoSrc ? "w-full min-w-0 lg:ml-6 lg:flex-1" : "w-full min-w-0 lg:w-auto"}>
                     {navigation ?? defaultNavigation()}
                 </nav>
             </div>
