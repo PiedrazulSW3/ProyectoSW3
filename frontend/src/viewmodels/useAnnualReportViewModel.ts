@@ -1,21 +1,20 @@
 import { useState } from "react"
-import { useQuery } from "@tanstack/react-query"
+import { skipToken, useQuery } from "@tanstack/react-query"
 import { getAnnualAppointmentReport, type ReportScope } from "../models/appointment.model"
 import { getSessionSubject } from "../utils/session"
 
 export function useAnnualReportViewModel(scope: ReportScope) {
     const currentYear = new Date().getFullYear()
-    const [year, setYear] = useState(currentYear)
-    const { data: report, isFetching, isError, refetch } = useQuery({
+    const [selection, setSelection] = useState(String(currentYear))
+    const [customYear, setCustomYear] = useState("")
+    const value = selection === "custom" ? customYear : selection
+    const year = /^[1-9]\d{3}$/.test(value) ? Number(value) : null
+    const { data: report, isFetching, isError } = useQuery({
         queryKey: ["annualAppointmentReport", scope, getSessionSubject(), year],
-        queryFn: ({ signal }) => getAnnualAppointmentReport(year, scope, signal),
+        queryFn: year === null ? skipToken : ({ signal }) => getAnnualAppointmentReport(year, scope, signal),
+        refetchInterval: 60_000,
         retry: false,
     })
 
-    function updateReport(selectedYear: number) {
-        if (selectedYear === year) void refetch()
-        else setYear(selectedYear)
-    }
-
-    return { currentYear, year, report, isFetching, isError, updateReport }
+    return { currentYear, selection, setSelection, customYear, setCustomYear, year, report, isFetching, isError }
 }

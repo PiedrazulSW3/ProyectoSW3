@@ -16,6 +16,7 @@ export default function SchedulerView() {
         // Data
         professionals,
         appointments,
+        pagination,
         totalAppointments,
         isLoadingAppointments,
         isErrorAppointments,
@@ -44,6 +45,7 @@ export default function SchedulerView() {
             />
             <AppointmentsTable
                 appointments={appointments}
+                pagination={pagination}
                 totalAppointments={totalAppointments}
                 displayDate={displayDate}
                 isLoading={isLoadingAppointments}
